@@ -1,0 +1,133 @@
+@import "tailwindcss";
+
+@keyframes cartifySlideIn {
+  0% {
+    opacity: 0;
+    transform: translateX(36px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+.animate-hero-slide {
+  animation: cartifySlideIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.cartify-card-shadow {
+  box-shadow:
+    0 12px 28px -8px rgba(0, 0, 0, 0.55),
+    0 4px 12px -4px rgba(212, 163, 89, 0.14);
+  transition:
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.3s ease;
+}
+
+.cartify-card-shadow:hover {
+  transform: translateY(-5px);
+  box-shadow:
+    0 20px 38px -10px rgba(0, 0, 0, 0.72),
+    0 0 0 1px rgba(212, 163, 89, 0.38),
+    0 10px 24px -6px rgba(212, 163, 89, 0.24);
+}
+
+.cartify-btn-gold {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #e2b468 0%, #d4a359 55%, #b88438 100%);
+  color: #1f130c;
+  box-shadow: 0 8px 20px -6px rgba(212, 163, 89, 0.55);
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    filter 0.25s ease;
+}
+
+.cartify-btn-gold:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px -6px rgba(212, 163, 89, 0.75);
+  filter: brightness(1.05);
+}
+
+.cartify-btn-gold:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.cartify-btn-outline {
+  background: rgba(36, 22, 14, 0.75);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(212, 163, 89, 0.45);
+  color: #fbf8f3;
+  box-shadow: 0 8px 18px -8px rgba(0, 0, 0, 0.6);
+  transition:
+    transform 0.25s ease,
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease;
+}
+
+.cartify-btn-outline:hover {
+  transform: translateY(-2px);
+  background: rgba(212, 163, 89, 0.16);
+  border-color: #d4a359;
+  color: #f3d299;
+}
+
+.cartify-img-effect {
+  transition:
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.45s ease;
+  filter: saturate(0.96) contrast(1.02);
+}
+
+.group:hover .cartify-img-effect {
+  transform: scale(1.1);
+  filter: saturate(1.22) contrast(1.06) brightness(1.04);
+}
+@keyframes cartifyGallerySlide {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) translateX(28px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) translateX(0);
+  }
+}
+
+.animate-gallery-slide {
+  animation: cartifyGallerySlide 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes cartifyTickerSlide {
+  0% {
+    transform: translateX(100%);
+  }
+  100% {
+    transform: translateX(-100%);
+  }
+}
+
+.animate-cartify-ticker {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  animation: cartifyTickerSlide 24s linear infinite;
+}
+
+.cartify-ticker-wrap:hover .animate-cartify-ticker {
+  animation-play-state: paused;
+}
+@keyframes cartifyBadgeSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-cartify-badge {
+  animation: cartifyBadgeSpin 14s linear infinite;
+}
