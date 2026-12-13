@@ -169,7 +169,7 @@ export default function HomePage({
             className="w-full h-full object-cover opacity-50 cartify-img-effect"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-[#120905]/98 via-[#120905]/82 to-[#120905]/35 flex items-center">
-            <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8">
+            <div className="max-w-7xl mx-auto w-full px-11 sm:px-6 lg:px-8">
               <div className="max-w-xl space-y-4">
                 <p className="text-[11px] uppercase tracking-[0.22em] text-[#D4A359] font-semibold">
                   {currentSlide.badge}
@@ -207,20 +207,20 @@ export default function HomePage({
         <button
           onClick={handlePrevSlide}
           aria-label="Previous hero slide"
-          className="hidden sm:flex absolute left-4 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-[#1F130C]/80 hover:bg-[#D4A359] text-[#FBF8F3] hover:text-[#1F130C] border border-[#4A3020] items-center justify-center transition-all cursor-pointer shadow-lg"
+          className="flex z-20 left-2 sm:left-4 top-1/2 -translate-y-1/2 h-9 w-9 sm:h-10 sm:w-10 rounded-full bg-[#1F130C]/85 hover:bg-[#D4A359] text-[#FBF8F3] hover:text-[#1F130C] border border-[#4A3020] items-center justify-center transition-all cursor-pointer shadow-lg absolute"
         >
           <ChevronLeft size={19} />
         </button>
         <button
           onClick={handleNextSlide}
           aria-label="Next hero slide"
-          className="hidden sm:flex absolute right-4 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-[#1F130C]/80 hover:bg-[#D4A359] text-[#FBF8F3] hover:text-[#1F130C] border border-[#4A3020] items-center justify-center transition-all cursor-pointer shadow-lg"
+          className="flex z-20 right-2 sm:right-4 top-1/2 -translate-y-1/2 h-9 w-9 sm:h-10 sm:w-10 rounded-full bg-[#1F130C]/85 hover:bg-[#D4A359] text-[#FBF8F3] hover:text-[#1F130C] border border-[#4A3020] items-center justify-center transition-all cursor-pointer shadow-lg absolute"
         >
           <ChevronRight size={19} />
         </button>
 
         {/* 4 Slide Indicators */}
-        <div className="absolute bottom-5 left-1/2 -translate-x-1/2 flex items-center gap-2.5 z-10">
+        <div className="absolute bottom-5 left-1/2 -translate-x-1/2 flex items-center gap-2.5 z-20">
           {HERO_SLIDES.map((slide, idx) => (
             <button
               key={slide.id}
