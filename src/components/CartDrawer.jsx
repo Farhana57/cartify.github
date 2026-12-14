@@ -6,13 +6,16 @@ export default function CartDrawer({
   isOpen,
   onClose,
   cartItems = [],
+  coupons = [],
   onUpdateQty,
   onRemoveItem,
   onClearCart,
+  onCreateOrder,
 }) {
   const [couponInput, setCouponInput] = useState("");
-  const [discountRate, setDiscountRate] = useState(0);
+  const [appliedCoupon, setAppliedCoupon] = useState(null);
   const [couponMessage, setCouponMessage] = useState("");
+  const [customerName, setCustomerName] = useState("");
   const [orderPlaced, setOrderPlaced] = useState(false);
 
   if (!isOpen) return null;
@@ -21,6 +24,7 @@ export default function CartDrawer({
     (sum, item) => sum + item.price * item.qty,
     0
   );
+  const discountRate = appliedCoupon ? appliedCoupon.discountPercent / 100 : 0;
   const discount = Math.round(subtotal * discountRate);
   const discountedSubtotal = Math.max(0, subtotal - discount);
   const deliveryFee =
@@ -30,38 +34,47 @@ export default function CartDrawer({
   const handleApplyCoupon = (e) => {
     e.preventDefault();
     const code = couponInput.trim().toUpperCase();
+    const matched = coupons.find((c) => c.code.toUpperCase() === code);
 
-    if (code === "CARTIFY10") {
-      if (subtotal < 2000) {
-        setDiscountRate(0);
-        setCouponMessage("CARTIFY10 applies on orders of ৳2,000 or above.");
-        return;
-      }
-      setDiscountRate(0.1);
-      setCouponMessage("10% discount applied with CARTIFY10.");
+    if (!matched || !matched.active) {
+      setAppliedCoupon(null);
+      setCouponMessage("Invalid or inactive code. Try CARTIFY10.");
       return;
     }
 
-    if (code === "CARTIFY15") {
-      setDiscountRate(0.15);
-      setCouponMessage("15% promo discount applied with CARTIFY15.");
+    if (subtotal < (matched.minOrder || 0)) {
+      setAppliedCoupon(null);
+      setCouponMessage(
+        `${matched.code} applies on orders of ৳${Number(
+          matched.minOrder
+        ).toLocaleString()} or above.`
+      );
       return;
     }
 
-    setDiscountRate(0);
-    setCouponMessage("Invalid code. Try CARTIFY10.");
+    setAppliedCoupon(matched);
+    setCouponMessage(
+      `${matched.discountPercent}% discount applied with ${matched.code}.`
+    );
   };
 
   const handleCheckout = () => {
+    onCreateOrder?.({
+      customerName: customerName.trim() || "Cartify Customer",
+      items: cartItems,
+      total,
+      couponCode: appliedCoupon ? appliedCoupon.code : "",
+    });
     setOrderPlaced(true);
     setTimeout(() => {
       onClearCart?.();
       setOrderPlaced(false);
-      setDiscountRate(0);
+      setAppliedCoupon(null);
       setCouponMessage("");
       setCouponInput("");
+      setCustomerName("");
       onClose();
-    }, 2200);
+    }, 1800);
   };
 
   return (
@@ -98,8 +111,7 @@ export default function CartDrawer({
                 Order Confirmed!
               </h4>
               <p className="text-sm text-[#D6C4B0]/80 mt-2 max-w-xs">
-                Thank you for shopping with Cartify. Your items are being
-                prepared for dispatch.
+                Your order has been saved and sent to the Admin Dashboard.
               </p>
             </div>
           ) : cartItems.length === 0 ? (
@@ -170,6 +182,14 @@ export default function CartDrawer({
         {/* Footer Checkout */}
         {cartItems.length > 0 && !orderPlaced && (
           <div className="p-6 border-t border-[#3D271B] bg-[#180E08] space-y-4">
+            <input
+              type="text"
+              value={customerName}
+              onChange={(e) => setCustomerName(e.target.value)}
+              placeholder="Your name (optional)"
+              className="w-full px-3.5 py-2 rounded-xl bg-[#26160D] border border-[#3E281A] text-xs text-[#FBF8F3] placeholder-[#8A705A] outline-none focus:border-[#D4A359]"
+            />
+
             {/* Promo Input */}
             <form onSubmit={handleApplyCoupon} className="flex gap-2">
               <input
@@ -177,7 +197,7 @@ export default function CartDrawer({
                 value={couponInput}
                 onChange={(e) => setCouponInput(e.target.value)}
                 placeholder="Promo code (CARTIFY10)"
-                className="flex-1 px-3.5 py-2 rounded-xl bg-[#26160D] border border-[#3E271A] text-xs text-[#FBF8F3] placeholder-[#8A705A] outline-none focus:border-[#D4A359]"
+                className="flex-1 px-3.5 py-2 rounded-xl bg-[#26160D] border border-[#3E281A] text-xs text-[#FBF8F3] placeholder-[#8A705A] outline-none focus:border-[#D4A359]"
               />
               <button
                 type="submit"

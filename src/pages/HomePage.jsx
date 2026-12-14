@@ -11,6 +11,7 @@ import {
   X,
   Eye,
   ShoppingBag,
+  Heart,
 } from "lucide-react";
 import { CATEGORIES, PRODUCTS, FALLBACK_IMG } from "../data/storeData";
 
@@ -91,6 +92,9 @@ const STORY_SLIDES = [
 
 export default function HomePage({
   darkMode = true,
+  products = PRODUCTS,
+  wishlistItems = [],
+  onToggleWishlist,
   onAddToCart,
   onOpenFeedback,
   reviews = [],
@@ -137,14 +141,16 @@ export default function HomePage({
     setStoryIndex((prev) => (prev + 1) % STORY_SLIDES.length);
   };
 
-  const filteredProducts = PRODUCTS.filter((item) => {
-    const matchesCat =
-      selectedCat === "all" || item.category === selectedCat;
-    const matchesSearch =
-      item.name.toLowerCase().includes(search.toLowerCase()) ||
-      item.category.toLowerCase().includes(search.toLowerCase());
-    return matchesCat && matchesSearch;
-  }).slice(0, 8);
+  const filteredProducts = products
+    .filter((item) => {
+      const matchesCat =
+        selectedCat === "all" || item.category === selectedCat;
+      const matchesSearch =
+        item.name.toLowerCase().includes(search.toLowerCase()) ||
+        item.category.toLowerCase().includes(search.toLowerCase());
+      return matchesCat && matchesSearch;
+    })
+    .slice(0, 8);
 
   const handleCopyCode = () => {
     navigator.clipboard?.writeText("CARTIFY10");
@@ -318,58 +324,79 @@ export default function HomePage({
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {filteredProducts.map((item) => (
-            <div
-              key={item.id}
-              className="rounded-2xl bg-[#24150D] text-[#FBF8F3] border border-[#382317] overflow-hidden flex flex-col justify-between group cartify-card-shadow"
-            >
-              <div>
-                <div
-                  onClick={() => setQuickViewProduct(item)}
-                  className="relative aspect-[4/3] overflow-hidden bg-[#1A0F09] cursor-pointer"
-                >
-                  <img
-                    src={item.image}
-                    alt={item.name}
-                    onError={(e) => {
-                      e.currentTarget.src = FALLBACK_IMG;
-                    }}
-                    className="w-full h-full object-cover cartify-img-effect"
-                  />
-                  <span className="absolute top-2.5 right-2.5 h-8 w-8 rounded-full bg-[#1F130C]/85 text-[#F3D299] border border-[#4A3020] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-md">
-                    <Eye size={14} />
-                  </span>
+          {filteredProducts.map((item) => {
+            const isWishlisted = wishlistItems.some((w) => w.id === item.id);
+            return (
+              <div
+                key={item.id}
+                className="rounded-2xl bg-[#24150D] text-[#FBF8F3] border border-[#382317] overflow-hidden flex flex-col justify-between group cartify-card-shadow"
+              >
+                <div>
+                  <div
+                    onClick={() => setQuickViewProduct(item)}
+                    className="relative aspect-[4/3] overflow-hidden bg-[#1A0F09] cursor-pointer"
+                  >
+                    <img
+                      src={item.image}
+                      alt={item.name}
+                      onError={(e) => {
+                        e.currentTarget.src = FALLBACK_IMG;
+                      }}
+                      className="w-full h-full object-cover cartify-img-effect"
+                    />
+                    <span className="absolute top-2.5 right-2.5 h-8 w-8 rounded-full bg-[#1F130C]/85 text-[#F3D299] border border-[#4A3020] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-md">
+                      <Eye size={14} />
+                    </span>
+                  </div>
+                  <div
+                    onClick={() => setQuickViewProduct(item)}
+                    className="p-4 cursor-pointer"
+                  >
+                    <p className="text-[10px] uppercase tracking-widest text-[#D4A359] font-semibold">
+                      {item.category}
+                    </p>
+                    <h3 className="font-serif text-base font-bold text-[#FBF8F3] group-hover:text-[#F3D299] transition-colors mt-1">
+                      {item.name}
+                    </h3>
+                    <p className="text-xs text-[#D6C4B0]/75 mt-1 line-clamp-2">
+                      {item.description}
+                    </p>
+                  </div>
                 </div>
-                <div
-                  onClick={() => setQuickViewProduct(item)}
-                  className="p-4 cursor-pointer"
-                >
-                  <p className="text-[10px] uppercase tracking-widest text-[#D4A359] font-semibold">
-                    {item.category}
-                  </p>
-                  <h3 className="font-serif text-base font-bold text-[#FBF8F3] group-hover:text-[#F3D299] transition-colors mt-1">
-                    {item.name}
-                  </h3>
-                  <p className="text-xs text-[#D6C4B0]/75 mt-1 line-clamp-2">
-                    {item.description}
-                  </p>
-                </div>
-              </div>
 
-              <div className="px-4 pb-4 pt-2 flex items-center justify-between border-t border-[#332015]/70">
-                <span className="text-sm font-bold text-[#FBF8F3]">
-                  ৳{item.price.toLocaleString()}
-                </span>
-                <button
-                  onClick={() => onAddToCart(item)}
-                  aria-label={`Add ${item.name} to cart`}
-                  className="h-9 w-9 rounded-xl cartify-btn-gold flex items-center justify-center cursor-pointer"
-                >
-                  <Plus size={17} />
-                </button>
+                <div className="px-4 pb-4 pt-2 flex items-center justify-between border-t border-[#332015]/70">
+                  <span className="text-sm font-bold text-[#FBF8F3]">
+                    ৳{item.price.toLocaleString()}
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => onToggleWishlist?.(item)}
+                      aria-label={`Save ${item.name} to wishlist`}
+                      className="h-9 w-9 rounded-xl bg-[#1A0F09] hover:bg-[#331E13] border border-[#3E281B] flex items-center justify-center cursor-pointer transition-colors"
+                    >
+                      <Heart
+                        size={16}
+                        className={
+                          isWishlisted
+                            ? "text-[#D4A359] fill-[#D4A359]"
+                            : "text-[#D6C4B0]"
+                        }
+                      />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onAddToCart(item)}
+                      aria-label={`Add ${item.name} to cart`}
+                      className="h-9 w-9 rounded-xl cartify-btn-gold flex items-center justify-center cursor-pointer"
+                    >
+                      <Plus size={17} />
+                    </button>
+                  </div>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </section>
 
@@ -621,16 +648,35 @@ export default function HomePage({
                   </span>
                 </div>
 
-                <button
-                  onClick={() => {
-                    onAddToCart(quickViewProduct);
-                    setQuickViewProduct(null);
-                  }}
-                  className="w-full py-3 rounded-xl cartify-btn-gold text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  <ShoppingBag size={15} />
-                  <span>Add to cart</span>
-                </button>
+                <div className="flex items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => onToggleWishlist?.(quickViewProduct)}
+                    aria-label={`Save ${quickViewProduct.name} to wishlist`}
+                    className="h-11 px-3.5 rounded-xl bg-[#1A0F09] hover:bg-[#331E13] border border-[#4A3020] flex items-center justify-center cursor-pointer transition-colors"
+                  >
+                    <Heart
+                      size={17}
+                      className={
+                        wishlistItems.some((w) => w.id === quickViewProduct.id)
+                          ? "text-[#D4A359] fill-[#D4A359]"
+                          : "text-[#D6C4B0]"
+                      }
+                    />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onAddToCart(quickViewProduct);
+                      setQuickViewProduct(null);
+                    }}
+                    className="flex-1 py-3 rounded-xl cartify-btn-gold text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    <ShoppingBag size={15} />
+                    <span>Add to cart</span>
+                  </button>
+                </div>
               </div>
             </div>
           </div>

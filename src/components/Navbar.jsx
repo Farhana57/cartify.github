@@ -1,13 +1,15 @@
 import React, { useState } from "react";
 import { NavLink, Link } from "react-router-dom";
-import { ShoppingBag, User, Sun, Moon, Menu, X } from "lucide-react";
+import { ShoppingBag, Heart, User, Sun, Moon, Menu, X } from "lucide-react";
 import cartifyLogo from "../assets/cartify-logo.png";
 
 export default function Navbar({
   darkMode,
   setDarkMode,
   cartCount,
+  wishlistCount = 0,
   onOpenCart,
+  onOpenWishlist,
   onOpenFeedback,
 }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -17,10 +19,12 @@ export default function Navbar({
     { label: "Shop", to: "/shop" },
     { label: "Gallery", to: "/gallery" },
     { label: "Offers", to: "/offers" },
+    { label: "Track Order", to: "/track-order" },
     { label: "About", to: "/about" },
     { label: "Contact", to: "/contact" },
     { label: "Location", to: "/location" },
     { label: "FAQ", to: "/faq" },
+    { label: "Admin", to: "/admin" },
   ];
 
   return (
@@ -37,13 +41,13 @@ export default function Navbar({
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden lg:flex items-center gap-6 text-sm font-medium">
+          <nav className="hidden lg:flex items-center gap-5 text-sm font-medium">
             {navLinks.map((link) => (
               <NavLink
                 key={link.to}
                 to={link.to}
                 className={({ isActive }) =>
-                  `transition-colors ${
+                  `transition-colors whitespace-nowrap ${
                     isActive
                       ? "text-[#D4A359] font-semibold"
                       : "text-[#E6D7C3]/85 hover:text-[#D4A359]"
@@ -56,7 +60,7 @@ export default function Navbar({
           </nav>
 
           {/* Right Controls */}
-          <div className="flex items-center gap-2.5 sm:gap-3.5">
+          <div className="flex items-center gap-2 sm:gap-3">
             {/* Light / Dark Mode Switch */}
             <button
               onClick={() => setDarkMode(!darkMode)}
@@ -70,6 +74,20 @@ export default function Navbar({
               >
                 {darkMode ? <Moon size={12} /> : <Sun size={12} />}
               </span>
+            </button>
+
+            {/* Wishlist Button */}
+            <button
+              onClick={onOpenWishlist}
+              aria-label="Open Wishlist"
+              className="relative p-2 rounded-full hover:bg-[#362216] text-[#FBF8F3] hover:text-[#D4A359] transition-colors cursor-pointer"
+            >
+              <Heart size={20} />
+              {wishlistCount > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 h-4.5 min-w-[18px] px-1 rounded-full bg-[#D4A359] text-[#1F130C] text-[10px] font-bold flex items-center justify-center">
+                  {wishlistCount}
+                </span>
+              )}
             </button>
 
             {/* Cart Button */}
